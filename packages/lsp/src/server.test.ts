@@ -13,16 +13,17 @@ import {
 
 import type * as Core from "@flint.fyi/core";
 import type {
-	FileResults,
+	FinalizedFileResults,
 	LintSessionChangedLintOptions,
 } from "@flint.fyi/core";
 import { normalizePath } from "@flint.fyi/utils";
 
 import { startServer } from "./server.ts";
 
-function createFileResults(message: string) {
+function createFileResults(message: string): FinalizedFileResults {
 	return {
 		dependencies: new Set<string>(),
+		hash: "",
 		languageReports: [
 			{
 				kind: "semantic" as const,
@@ -31,6 +32,7 @@ function createFileResults(message: string) {
 				text: message,
 			},
 		],
+		missingDependencies: new Set<string>(),
 		reports: [],
 	};
 }
@@ -56,13 +58,13 @@ async function flushQueuedWork() {
 
 const mocks = vi.hoisted(() => {
 	const callbacks = new Map<string, (params?: unknown) => unknown>();
-	const lintPasses: Map<string, FileResults>[][] = [];
+	const lintPasses: Map<string, FinalizedFileResults>[][] = [];
 	const lintChangedFiles = vi.fn(async function (
-		this: { storedResults: Map<string, FileResults> },
+		this: Pick<Core.LintSession, "storedResults">,
 		_filePaths: Iterable<string>,
 		options?: LintSessionChangedLintOptions,
 	) {
-		const allResults = new Map<string, FileResults>();
+		const allResults = new Map<string, FinalizedFileResults>();
 
 		for (const passResults of lintPasses.shift() ?? []) {
 			for (const [filePath, fileResults] of passResults) {
@@ -75,6 +77,30 @@ const mocks = vi.hoisted(() => {
 		return allResults;
 	});
 	const disposeSession = vi.fn();
+
+	function notUsed(): never {
+		throw new Error("Not used by these tests.");
+	}
+
+	class FakeLintSession implements Core.LintSession {
+		readonly allFilePaths = new Set<string>();
+		fixFiles = notUsed;
+		getResults = notUsed;
+		hasDependents = notUsed;
+		hasFilePath = notUsed;
+		lint = notUsed;
+		lintFiles = notUsed;
+		readonly ruleCount = 0;
+		readonly storedResults = new Map<string, FinalizedFileResults>();
+		[Symbol.dispose] = disposeSession;
+
+		lintChangedFiles(
+			filePaths: Iterable<string>,
+			options?: LintSessionChangedLintOptions,
+		): Promise<Map<string, FinalizedFileResults>> {
+			return lintChangedFiles.call(this, filePaths, options);
+		}
+	}
 
 	function on(name: string) {
 		return (callback: (params?: unknown) => unknown) => {
@@ -107,17 +133,12 @@ const mocks = vi.hoisted(() => {
 					(params: { diagnostics: unknown[]; uri: string }) => Promise<void>
 				>(),
 		},
+		currentDirectory: "/",
 		disposeSession,
 		fileTypeSync: vi.fn((): "file" | undefined => "file"),
 		lintChangedFiles,
 		lintPasses,
-		lintSessionCreate: vi.fn(() =>
-			Promise.resolve({
-				lintChangedFiles,
-				storedResults: new Map<string, FileResults>(),
-				[Symbol.dispose]: disposeSession,
-			}),
-		),
+		lintSessionCreate: vi.fn(() => Promise.resolve(new FakeLintSession())),
 		validateConfigDefinition: vi.fn<() => string | undefined>(),
 	};
 
@@ -137,13 +158,15 @@ vi.mock("@flint.fyi/core", async (importOriginal) => {
 		...(await importOriginal<typeof Core>()),
 		createVFSLinterHost: vi.fn(() => ({
 			fileTypeSync: mocks.fileTypeSync,
+			getCurrentDirectory: () => mocks.currentDirectory,
+			getRepositoryRoot: () => mocks.currentDirectory,
 			readFileSync: vi.fn(() => "const value = 1;\n"),
 			vfsDeleteFile: vi.fn(),
 			vfsUpsertFile: vi.fn(),
 		})),
 		findConfigFileName: vi.fn(() => Promise.resolve(mocks.configFileName)),
+		HostLintSession: { create: mocks.lintSessionCreate },
 		isConfig: vi.fn(() => true),
-		LintSession: { create: mocks.lintSessionCreate },
 		validateConfigDefinition: mocks.validateConfigDefinition,
 	};
 });
@@ -200,6 +223,7 @@ describe(startServer, () => {
 		);
 		mocks.lintPasses.length = 0;
 		mocks.configFileName = "flint.config.mjs";
+		mocks.currentDirectory = normalizePath(workspaceRoot);
 	});
 
 	afterEach(() => {
@@ -552,7 +576,16 @@ describe(startServer, () => {
 
 		expect(mocks.connection.client.register).toHaveBeenCalledExactlyOnceWith(
 			DidChangeWatchedFilesNotification.type,
-			{ watchers: [{ globPattern: "**/*" }] },
+			{
+				watchers: expect.arrayContaining([
+					{ globPattern: "**/*" },
+					{
+						globPattern: normalizePath(
+							path.join(workspaceRoot, "node_modules/.pnpm/lock.yaml"),
+						),
+					},
+				]) as unknown,
+			},
 		);
 	});
 
@@ -750,6 +783,18 @@ describe(startServer, () => {
 		await flushQueuedWork();
 
 		expect(mocks.lintSessionCreate).toHaveBeenCalledTimes(2);
+	});
+
+	it("rebuilds after an install changes node_modules", async () => {
+		await startInitializedServer();
+		mocks.lintSessionCreate.mockClear();
+
+		changeWatchedFile(
+			path.join(workspaceRoot, "node_modules/.package-lock.json"),
+		);
+		await flushQueuedWork();
+
+		expect(mocks.lintSessionCreate).toHaveBeenCalledOnce();
 	});
 
 	it("rebuilds when an external watched file is created", async () => {
