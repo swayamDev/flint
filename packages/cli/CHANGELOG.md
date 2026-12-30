@@ -1,5 +1,11 @@
 # @flint/cli
 
+## 0.25.2
+
+### Patch Changes
+
+- [#4069](https://github.com/flint-fyi/flint/pull/4069) [`383c1d7`](https://github.com/flint-fyi/flint/commit/383c1d73f237196b28763743a6e44397c2ad3f66) - Applies fixes in a single lint session, re-linting only changed files and their dependents between fixing rounds.
+
 ## 0.25.1
 
 ### Patch Changes

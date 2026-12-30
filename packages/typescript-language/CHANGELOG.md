@@ -1,5 +1,17 @@
 # @flint.fyi/typescript-language
 
+## 0.23.1
+
+### Patch Changes
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add an `isBlockScopedDeclaration` helper for checking whether a statement declares a name scoped to its enclosing block.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add `getPrecedence`, `Precedence`, and `wrapInParenthesesIfNeeded` helpers for parenthesizing expressions moved into a new position.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add `addLeadingSemicolonIfNeeded` and `replaceStatement` helpers for changes that replace or remove code at the start of a statement without relying on automatic semicolon insertion.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add a `getStatementList` helper for finding the list of statements that directly contains a node.
+
 ## 0.23.0
 
 ### Minor Changes

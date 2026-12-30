@@ -1,5 +1,16 @@
 # @flint/core
 
+## 0.32.1
+
+### Patch Changes
+
+- [#4428](https://github.com/flint-fyi/flint/pull/4428) [`dd52989`](https://github.com/flint-fyi/flint/commit/dd52989c388d978a94cb1e715fee5881546801db) - Name the earlier comment directive, not the redundant one, when reporting that a selection is already disabled.
+
+- [#4069](https://github.com/flint-fyi/flint/pull/4069) [`383c1d7`](https://github.com/flint-fyi/flint/commit/383c1d73f237196b28763743a6e44397c2ad3f66) - Applies fixes in a single lint session, re-linting only changed files and their dependents between fixing rounds.
+
+- [#4408](https://github.com/flint-fyi/flint/pull/4408) [`9d82cf3`](https://github.com/flint-fyi/flint/commit/9d82cf37d0df7410455a24e4f9eb7350616446e7) - Match `.gitignore` patterns using the host file system's case sensitivity.
+  Keep ignore checks within the working directory even when a sibling directory shares its name prefix.
+
 ## 0.32.0
 
 ### Minor Changes

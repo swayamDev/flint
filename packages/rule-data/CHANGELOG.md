@@ -1,5 +1,16 @@
 # @flint.fyi/rule-data
 
+## 0.6.1
+
+### Patch Changes
+
+- [#4423](https://github.com/flint-fyi/flint/pull/4423) [`c43e6e0`](https://github.com/flint-fyi/flint/commit/c43e6e0c0918b93c6a0ac04fc4de92ea70f3fa86) - Removed `ts/arrayFinds` because `ts/arrayFilteredFinds` already reports `.filter()[0]`.
+  `ts/arrayFilteredFinds` is in the `stylistic` presets instead of `logical`, and fixes `.filter()[0]`, `.filter().at(0)`, and `.filter().shift()` to `.find()`.
+  It suggests `.findLast()` only when the project's TypeScript `lib` includes it.
+  Replace references to `arrayFinds` in your configuration with `arrayFilteredFinds`.
+
+- [#4376](https://github.com/flint-fyi/flint/pull/4376) [`ad7dc44`](https://github.com/flint-fyi/flint/commit/ad7dc4433f1268fbcb95ef14bdea3dc01fbfdcec) - Added the `scopedNames` rule, which enforces that package names use a preferred or allowed npm scope.
+
 ## 0.6.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @flint.fyi/plugin-flint
 
+## 0.8.10
+
+### Patch Changes
+
+- [#4404](https://github.com/flint-fyi/flint/pull/4404) [`b462bdf`](https://github.com/flint-fyi/flint/commit/b462bdf3f9c4e1a55d65a9adbff157a3fa922d55) - Fix rules for test cases, such as `testCaseDuplicates`, to use types to find `RuleTester` `describe` calls, including destructured and bound ones, and to ignore other `describe` calls.
+
 ## 0.8.9
 
 ### Patch Changes

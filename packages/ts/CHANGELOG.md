@@ -1,5 +1,22 @@
 # @flint/ts
 
+## 0.27.0
+
+### Minor Changes
+
+- [#4423](https://github.com/flint-fyi/flint/pull/4423) [`c43e6e0`](https://github.com/flint-fyi/flint/commit/c43e6e0c0918b93c6a0ac04fc4de92ea70f3fa86) - Removed `ts/arrayFinds` because `ts/arrayFilteredFinds` already reports `.filter()[0]`.
+  `ts/arrayFilteredFinds` is in the `stylistic` presets instead of `logical`, and fixes `.filter()[0]`, `.filter().at(0)`, and `.filter().shift()` to `.find()`.
+  It suggests `.findLast()` only when the project's TypeScript `lib` includes it.
+  Replace references to `arrayFinds` in your configuration with `arrayFilteredFinds`.
+
+### Patch Changes
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Insert semicolons in the `arrayConstructors`, `debuggerStatements`, `nonNullAssertionPlacement`, `nonNullableTypeAssertions`, and `unnecessaryCatches` changes when automatic semicolon insertion would otherwise join the result with the neighboring statement.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Report `enum` declarations in `caseDeclarations`, since they also create a runtime binding shared by every clause of the `switch`.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Parenthesize every expression that binds more loosely than a member access in the `nonNullableTypeAssertions` fix, such as a nested `as` expression.
+
 ## 0.26.0
 
 ### Minor Changes

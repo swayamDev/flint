@@ -1,5 +1,12 @@
 # @flint.fyi/plugin-astro
 
+## 0.5.9
+
+### Patch Changes
+
+- Updated dependencies [[`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a), [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a), [`c43e6e0`](https://github.com/flint-fyi/flint/commit/c43e6e0c0918b93c6a0ac04fc4de92ea70f3fa86), [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a)]:
+  - @flint.fyi/ts@0.27.0
+
 ## 0.5.8
 
 ### Patch Changes

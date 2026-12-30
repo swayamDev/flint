@@ -1,5 +1,11 @@
 # @flint.fyi/package-json
 
+## 0.22.1
+
+### Patch Changes
+
+- [#4376](https://github.com/flint-fyi/flint/pull/4376) [`ad7dc44`](https://github.com/flint-fyi/flint/commit/ad7dc4433f1268fbcb95ef14bdea3dc01fbfdcec) - Added the `scopedNames` rule, which enforces that package names use a preferred or allowed npm scope.
+
 ## 0.22.0
 
 ### Minor Changes
